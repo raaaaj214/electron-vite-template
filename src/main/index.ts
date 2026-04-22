@@ -3,6 +3,7 @@ import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import { autoUpdater } from 'electron-updater'
 import log from 'electron-log'
+import windowStateKeeper from 'electron-window-state'
 import icon from '../../resources/icon.png?asset'
 
 // Redirect console to log file
@@ -13,10 +14,16 @@ autoUpdater.logger = log
 process.on('uncaughtException', (err) => log.error('uncaughtException', err))
 
 function createWindow(): void {
-  // Create the browser window.
+  const windowState = windowStateKeeper({
+    defaultWidth: 900,
+    defaultHeight: 670
+  })
+
   const mainWindow = new BrowserWindow({
-    width: 900,
-    height: 670,
+    x: windowState.x,
+    y: windowState.y,
+    width: windowState.width,
+    height: windowState.height,
     show: false,
     autoHideMenuBar: true,
     ...(process.platform === 'linux' ? { icon } : {}),
@@ -28,6 +35,9 @@ function createWindow(): void {
       webSecurity: true
     }
   })
+
+  // Track window size/position changes and save them
+  windowState.manage(mainWindow)
 
   mainWindow.on('ready-to-show', () => {
     mainWindow.show()
