@@ -1,7 +1,16 @@
 import { app, shell, BrowserWindow, ipcMain } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
+import { autoUpdater } from 'electron-updater'
+import log from 'electron-log'
 import icon from '../../resources/icon.png?asset'
+
+// Redirect console to log file
+log.transports.file.level = 'info'
+autoUpdater.logger = log
+
+// Global error handlers
+process.on('uncaughtException', (err) => log.error('uncaughtException', err))
 
 function createWindow(): void {
   // Create the browser window.
@@ -65,9 +74,14 @@ app.whenReady().then(() => {
   })
 
   // IPC test
-  ipcMain.on('ping', () => console.log('pong'))
+  ipcMain.on('ping', () => log.info('pong'))
 
   createWindow()
+
+  // Check for updates after window created (only in production)
+  if (!is.dev) {
+    autoUpdater.checkForUpdatesAndNotify()
+  }
 
   app.on('activate', function () {
     // On macOS it's common to re-create a window in the app when the
