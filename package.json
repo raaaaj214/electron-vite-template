@@ -1,10 +1,10 @@
 {
-  "name": "template",
+  "name": "APP_NAME",
   "version": "1.0.0",
-  "description": "An Electron application with React and TypeScript",
+  "description": "APP_DESCRIPTION",
   "main": "./out/main/index.js",
-  "author": "example.com",
-  "homepage": "https://electron-vite.org",
+  "author": "YOUR_NAME",
+  "homepage": "YOUR_HOMEPAGE",
   "scripts": {
     "format": "prettier --write .",
     "lint": "eslint --cache .",
@@ -18,7 +18,32 @@
     "build:unpack": "npm run build && electron-builder --dir",
     "build:win": "npm run build && electron-builder --win",
     "build:mac": "electron-vite build && electron-builder --mac",
-    "build:linux": "electron-vite build && electron-builder --linux"
+    "build:linux": "npm run build && electron-builder --linux"
+  },
+  "build": {
+    "appId": "com.YOUR_NAME.APP_NAME",
+    "productName": "APP_DISPLAY_NAME",
+    "directories": {
+      "buildResources": "resources"
+    },
+    "files": [
+      "out/**/*"
+    ],
+    "mac": {
+      "target": ["dmg", "zip"],
+      "category": "public.app-category.utilities"
+    },
+    "win": {
+      "target": ["nsis"]
+    },
+    "linux": {
+      "target": ["AppImage", "deb"]
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "YOUR_GITHUB_USERNAME",
+      "repo": "APP_NAME"
+    }
   },
   "dependencies": {
     "@electron-toolkit/preload": "^3.0.2",
