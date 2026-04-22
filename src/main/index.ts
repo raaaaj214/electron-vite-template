@@ -35,6 +35,21 @@ function createWindow(): void {
   }
 }
 
+// Prevent multiple instances of the app
+if (!app.requestSingleInstanceLock()) {
+  app.quit()
+  process.exit(0)
+}
+
+app.on('second-instance', () => {
+  // If user opens app again, focus existing window
+  const windows = BrowserWindow.getAllWindows()
+  if (windows.length > 0) {
+    if (windows[0].isMinimized()) windows[0].restore()
+    windows[0].focus()
+  }
+})
+
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.
